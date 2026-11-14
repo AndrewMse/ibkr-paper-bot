@@ -1,0 +1,29 @@
+[project]
+name = "trading-bot"
+version = "0.1.0"
+description = "IBKR paper-trading bot for futures and options"
+requires-python = ">=3.14"
+dependencies = [
+    "ib_async>=2.1.0",
+    "pydantic>=2.13",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+analysis = ["pandas>=3.0", "numpy>=2.5"]
+dev = ["pytest>=9.0", "pytest-asyncio>=1.4"]
+
+[project.scripts]
+tbot = "trading_bot.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["trading_bot*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["error::DeprecationWarning:trading_bot.*"]

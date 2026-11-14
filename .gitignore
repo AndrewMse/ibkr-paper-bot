@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Local config may name real account ids; only the example is tracked.
+config/bot.yaml
+
+# Journals and logs are session artifacts.
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+logs/*.log
