@@ -1,0 +1,62 @@
+# Copy to config/bot.yaml and edit. config/bot.yaml is gitignored.
+#
+# Nothing in this file can enable live trading. The bot refuses any account
+# whose id does not start with "DU", and that check is not configurable.
+
+connection:
+  host: 127.0.0.1
+  # 4002 = IB Gateway paper, 7497 = TWS paper. The live ports (4001 / 7496)
+  # are rejected by the config validator.
+  port: 4002
+  client_id: 11
+  timeout: 15.0
+
+instruments:
+  # Micro contracts are the sane default for a 100k account: a single ES tick
+  # is $12.50 against MES's $1.25, so micros let position sizing actually
+  # express a risk target instead of being quantised into meaninglessness.
+  futures:
+    - symbol: MES
+      exchange: CME
+      currency: USD
+      multiplier: "5"        # asserted against IBKR at startup
+      min_tick: 0.25
+      roll_days_before_expiry: 5
+      roll_on_volume_crossover: true
+
+    - symbol: MNQ
+      exchange: CME
+      currency: USD
+      multiplier: "2"
+      min_tick: 0.25
+      roll_days_before_expiry: 5
+      roll_on_volume_crossover: true
+
+  option_underlyings:
+    - symbol: SPY
+      sec_type: STK
+      exchange: SMART        # underlying routing
+      option_exchange: SMART # chain listing exchange
+      currency: USD
+
+risk:
+  # Margin, not notional, is the binding constraint for futures and short
+  # options -- so the primary exposure cap is margin utilisation.
+  max_margin_utilization: 0.35
+  max_gross_notional_multiple: 4.0
+  max_positions_per_underlying: 4
+  max_open_orders: 20
+  # Fractions of net liquidation value.
+  daily_loss_limit: 0.02
+  trailing_drawdown_limit: 0.06
+  max_orders_per_minute: 20
+  # No order is sent on a quote older than this.
+  max_quote_age_seconds: 5.0
+  # Options this close to expiry force an explicit close/roll decision.
+  option_expiry_action_days: 2
+
+paths:
+  journal: data/journal.sqlite
+  log_dir: logs
+
+log_level: INFO
